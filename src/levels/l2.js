@@ -21,7 +21,7 @@ export class Level2 extends LevelBase {
   }
   introRule() { return 'Assets = Liabilities + Equity.'; }
   buildWorld() {
-    bg(this, 'bg_roastery');
+    bg(this, 'bg_showroom');
     this.items = drawPerGroup(S.data.l2, (x) => x.wave, S.config.levels['2'].per_wave).sort((a, b) => a.wave - b.wave || a.id.localeCompare(b.id));
     // jars from data, in first-appearance order per side
     const seen = new Map();

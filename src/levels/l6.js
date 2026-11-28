@@ -19,9 +19,9 @@ export class Level6 extends LevelBase {
   introLines() {
     return [
       '<b>Ratio Supermarket.</b> The shelves hold line items from <b>Medivale Pharma Ltd</b>’s statements ($ million). Your shopping list names one ratio.',
-      'Put the <b>numerator</b> (top of the formula) in the TOP of the trolley and the <b>denominator</b> in the BOTTOM: tap a product to drop it into the glowing slot, or drag it there. Tap a slot to choose it.',
-      'A wrong product costs a few coins and Penny explains why; then try again. When both are right, press <b>Checkout</b> and pick the correct value (<span class="kbd">1</span>–<span class="kbd">4</span>).',
-      '<b>Headline Slingshot.</b> Two rival companies stand on their towers with their ratio cards. A news headline is loaded in the slingshot: decide which company it is about and fire it at that CEO. Drag back and let go, or tap a company (or press <span class="kbd">1</span>/<span class="kbd">2</span>) and press <b>Launch</b> (<span class="kbd">Space</span>). A hit on the wrong CEO, or a miss, costs a heart.',
+      'Put the <b>numerator</b> (top of the formula) in the TOP of the trolley and the <b>denominator</b> in the BOTTOM: tap a product or drag it to the glowing slot.',
+      'A wrong product costs a few coins and Penny explains why. When both are right, press <b>Checkout</b> and pick the value (<span class="kbd">1</span>–<span class="kbd">4</span>).',
+      '<b>Headline Slingshot.</b> Two rival companies stand on their towers with their ratio cards. Decide which company the headline in the slingshot is about and fire it at that CEO. Drag back and let go, or tap a company (or press <span class="kbd">1</span>/<span class="kbd">2</span>) and press <b>Launch</b> (<span class="kbd">Space</span>). A hit on the wrong CEO, or a miss, costs a heart.',
     ];
   }
   introRule() { return 'Read every number on both cards before you fire.'; }

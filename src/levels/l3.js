@@ -30,13 +30,13 @@ export class Level3 extends LevelBase {
   constructor() { super('L3', 3); }
   introLines() {
     return [
-      'Crates ride the belt at <b>Pedalcraft Cycles Ltd</b>, a bicycle maker, Push each one into the right Balance Sheet chute before the red line.',
+      'Crates ride the belt at <b>Pedalcraft Cycles Ltd</b>, a bicycle maker. Push each one into the right Balance Sheet chute before the red line.',
       'Use the arrow keys or <span class="kbd">W</span><span class="kbd">A</span><span class="kbd">S</span><span class="kbd">D</span> (shown on each chute sign), click a sign, or swipe on the crate.',
       'From Wave 3, liabilities split into Current and Non-current (<span class="kbd">E</span>). In Wave 5 a trapdoor opens (<span class="kbd">Space</span>) for items that are never recorded.',
       'Sort before the crate passes the glowing square for a speed bonus.',
     ];
   }
-  introRule() { return 'Intention decides: the same bicycle is inventory for a bike shop but PPE for a courier.'; }
+  introRule() { return ''; }
   buildWorld() {
     bg(this, 'bg_factory');
     this.items = drawPerGroup(S.data.l3, (x) => x.wave, S.config.levels['3'].per_wave);
@@ -56,7 +56,7 @@ export class Level3 extends LevelBase {
       const ch = this.chutes.find((c) => CH[c].keys.includes(dir)); if (ch) this.choose(ch);
     });
     this.total = this.items.length; this.done = 0;
-    this.tips = { 'Current liabilities': 'Remember: anything due within 12 months is a current liability.', Intention: 'Remember: why the item is held decides its class.', 'Not recorded': 'Remember: contingent liabilities go to the notes; owners’ personal assets are not recorded.' };
+    this.tips = { 'Current liabilities': 'Remember: anything due within 12 months is a current liability.', Intention: 'Remember: why the item is held decides its class.', 'Not recorded': 'Remember: contingent liabilities go to the notes; a director’s personal assets are not recorded.' };
     this.endLine = 'Balance Sheet Mill: all sorted!';
   }
   drawBelt(real) {

@@ -121,7 +121,7 @@ export class Level5 extends LevelBase {
   currentItem() { return this.target?.item; }
   applyPeek(it) {
     if (!this.target) return false;
-    const hint = { Operating: 'Is this the company’s main trading (coffee) business?', Investing: 'Long-term assets or investments, or returns on them received?', Financing: 'Shareholders or lenders: raising, repaying or rewarding them?', 'Add back': 'Did this lower profit without cash leaving, or is it shown elsewhere?', Deduct: 'Did this raise profit without cash coming in, or is it shown elsewhere?' }[it.correct];
+    const hint = { Operating: 'Is this part of the airline’s main business: flying passengers and cargo?', Investing: 'Long-term assets or investments, or returns on them received?', Financing: 'Shareholders or lenders: raising, repaying or rewarding them?', 'Add back': 'Did this lower profit without cash leaving, or is it shown elsewhere?', Deduct: 'Did this raise profit without cash coming in, or is it shown elsewhere?' }[it.correct];
     this.setTheme('💡 ' + esc(hint)); return true;
   }
   onKey(e) {

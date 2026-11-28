@@ -85,23 +85,29 @@ export function bgArchive() {
    ${plant(330, 650, 0.9)}${plant(890, 650, 0.8)}`);
 }
 
-// ---------- Level 2: roastery counter ----------
-export function bgRoastery() {
-  const sack = (x, y) => `<path d="M${x} ${y} Q${x - 6} ${y - 70} ${x + 20} ${y - 86} H${x + 70} Q${x + 96} ${y - 70} ${x + 90} ${y} Z" fill="#C9A77A" stroke="${O}" stroke-width="3"/><path d="M${x + 20} ${y - 86} Q${x + 45} ${y - 100} ${x + 70} ${y - 86}" fill="none" stroke="${O}" stroke-width="3"/><circle cx="${x + 45}" cy="${y - 40}" r="14" fill="none" stroke="#7A5530" stroke-width="3"/>`;
+// ---------- Level 2: appliance showroom (Brightwave Appliances Ltd) ----------
+export function bgShowroom() {
+  const fridge = (x, y) => `<rect x="${x}" y="${y - 118}" width="70" height="118" rx="6" fill="#E8EEF4" stroke="${O}" stroke-width="3"/><path d="M${x} ${y - 70} H${x + 70}" stroke="${O}" stroke-width="3"/><rect x="${x + 54}" y="${y - 108}" width="6" height="26" rx="3" fill="#8C97A4" stroke="${O}" stroke-width="2"/><rect x="${x + 54}" y="${y - 62}" width="6" height="30" rx="3" fill="#8C97A4" stroke="${O}" stroke-width="2"/>`;
+  const washer = (x, y) => `<rect x="${x}" y="${y - 96}" width="86" height="96" rx="8" fill="#F4F7FA" stroke="${O}" stroke-width="3"/><rect x="${x}" y="${y - 96}" width="86" height="20" rx="8" fill="#BFE6FA" stroke="${O}" stroke-width="3"/><circle cx="${x + 18}" cy="${y - 86}" r="4" fill="${C.verm}"/><circle cx="${x + 43}" cy="${y - 44}" r="28" fill="#BFE6FA" stroke="${O}" stroke-width="3.5"/><circle cx="${x + 43}" cy="${y - 44}" r="18" fill="#8FB4D0" stroke="${O}" stroke-width="2.5"/>`;
+  const box = (x, i) => { const k = i % 3; return k === 0
+    ? `<rect x="${x}" y="22" width="40" height="38" rx="4" fill="#F4F7FA" stroke="${O}" stroke-width="2.5"/><rect x="${x + 5}" y="28" width="22" height="22" rx="2" fill="#BFE6FA" stroke="${O}" stroke-width="2"/><circle cx="${x + 33}" cy="34" r="3" fill="${C.verm}"/><circle cx="${x + 33}" cy="44" r="3" fill="${O}"/>`
+    : k === 1 ? `<rect x="${x}" y="30" width="40" height="30" rx="5" fill="#FCE3B0" stroke="${O}" stroke-width="2.5"/><rect x="${x + 6}" y="22" width="12" height="8" fill="#8C97A4" stroke="${O}" stroke-width="2"/><rect x="${x + 22}" y="22" width="12" height="8" fill="#8C97A4" stroke="${O}" stroke-width="2"/><path d="M${x + 6} 42 H${x + 34}" stroke="${O}" stroke-width="2.5"/>`
+    : `<path d="M${x + 4} 60 V34 Q${x + 4} 22 ${x + 20} 22 Q${x + 36} 22 ${x + 36} 34 V60 Z" fill="#D7F0E6" stroke="${O}" stroke-width="2.5"/><rect x="${x + 14}" y="12" width="12" height="10" rx="3" fill="#8C97A4" stroke="${O}" stroke-width="2"/>`; };
   return svg(W, H, `
-   <rect width="${W}" height="${H}" fill="#F6E3C8"/>
-   <rect width="${W}" height="${H}" fill="url(#brick)"/>
-   <rect x="40" y="40" width="250" height="170" rx="10" fill="#2F3A33" stroke="#7A5530" stroke-width="12"/>
+   <rect width="${W}" height="${H}" fill="#EAF1F7"/>
+   <rect width="${W}" height="${H}" fill="url(#tile)"/>
+   <rect x="40" y="40" width="250" height="170" rx="10" fill="#2F4057" stroke="#8C97A4" stroke-width="12"/>
    <path d="M70 80 h120 M70 110 h160 M70 140 h100 M70 170 h140" stroke="#E9EDE7" stroke-width="5" stroke-linecap="round" opacity=".75"/>
    <rect x="1010" y="40" width="130" height="150" rx="8" fill="#fff" stroke="${O}" stroke-width="3"/><rect x="1010" y="40" width="130" height="34" fill="${C.verm}" stroke="${O}" stroke-width="3"/>
    ${Array.from({ length: 4 }, (_, r) => Array.from({ length: 5 }, (_, c) => `<rect x="${1020 + c * 24}" y="${84 + r * 24}" width="18" height="16" rx="2" fill="${r === 0 && c === 0 ? C.yellow : '#EEE'}"/>`).join('')).join('')}
-   <rect x="330" y="60" width="620" height="14" fill="#9C6B3F" stroke="${O}" stroke-width="3"/>
-   ${Array.from({ length: 11 }, (_, i) => `<rect x="${345 + i * 55}" y="${18}" width="34" height="42" rx="6" fill="#E9F6FB" stroke="${O}" stroke-width="2.5" opacity=".95"/><rect x="${345 + i * 55}" y="${36}" width="34" height="24" rx="4" fill="${['#7A4A2A', '#A9713E', '#5B3A22'][i % 3]}"/>`).join('')}
-   <rect x="0" y="600" width="${W}" height="120" fill="#9C6B3F" stroke="${O}" stroke-width="3"/>
-   <rect x="0" y="590" width="${W}" height="18" fill="#C48C55" stroke="${O}" stroke-width="3"/>
-   ${sack(30, 600)}${sack(1150, 600)}`,
-    `<pattern id="brick" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 40 H80 M40 0 V20 M0 20 H80 M0 20 V40" stroke="#E7CBA6" stroke-width="2"/></pattern>`);
+   <rect x="330" y="60" width="620" height="14" fill="#8C97A4" stroke="${O}" stroke-width="3"/>
+   ${Array.from({ length: 11 }, (_, i) => box(345 + i * 55, i)).join('')}
+   <rect x="0" y="600" width="${W}" height="120" fill="#A7B2BF" stroke="${O}" stroke-width="3"/>
+   <rect x="0" y="590" width="${W}" height="18" fill="#C9D2DC" stroke="${O}" stroke-width="3"/>
+   ${fridge(30, 600)}${washer(1150, 600)}`,
+    `<pattern id="tile" width="80" height="80" patternUnits="userSpaceOnUse"><path d="M0 80 H80 M80 0 V80" stroke="#D3DEE8" stroke-width="2"/></pattern>`);
 }
+
 export function jar(w, h, lid) {
   return svg(w, h, `
    <rect x="6" y="18" width="${w - 12}" height="${h - 24}" rx="16" fill="#EAF7FD" fill-opacity=".85" stroke="${O}" stroke-width="3"/>
@@ -182,7 +188,7 @@ export function rival(kind) {
   if (kind === 'scooter') return svg(80, 130, `<rect x="30" y="80" width="20" height="44" rx="8" fill="#2A2F36"/><path d="M14 90 Q14 50 40 46 Q66 50 66 90 Z" fill="${C.purple}" stroke="${O}" stroke-width="3.5"/><circle cx="40" cy="30" r="20" fill="${C.yellow}" stroke="${O}" stroke-width="3.5"/>`);
   return svg(160, 140, `<path d="M10 110 V40 Q12 14 50 12 H120 Q150 14 150 40 V110 Z" fill="#FCE3B0" stroke="${O}" stroke-width="3.5"/><rect x="30" y="30" width="100" height="34" rx="8" fill="#BFE6FA" stroke="${O}" stroke-width="3"/><rect x="18" y="110" width="30" height="24" rx="6" fill="#2A2F36"/><rect x="112" y="110" width="30" height="24" rx="6" fill="#2A2F36"/>`);
 }
-export function coffeeStop() { return svg(200, 150, `<rect x="20" y="50" width="160" height="96" fill="#FCE3B0" stroke="${O}" stroke-width="3.5"/><path d="M10 54 L30 14 H170 L190 54 Z" fill="url(#aw)" stroke="${O}" stroke-width="3.5"/><rect x="40" y="76" width="120" height="40" rx="6" fill="#BFE6FA" stroke="${O}" stroke-width="3"/><path d="M84 96 h26 v14 q0 10 -13 10 q-13 0 -13 -10 z M110 100 q10 0 8 8 q-2 6 -8 4" fill="#fff" stroke="${O}" stroke-width="2.5"/>`, `<pattern id="aw" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="40" fill="${C.verm}"/><rect x="20" width="20" height="40" fill="#fff"/></pattern>`); }
+export function boutique() { return svg(200, 150, `<rect x="20" y="50" width="160" height="96" fill="#F7D6E6" stroke="${O}" stroke-width="3.5"/><path d="M10 54 L30 14 H170 L190 54 Z" fill="url(#aw)" stroke="${O}" stroke-width="3.5"/><rect x="36" y="70" width="128" height="62" rx="6" fill="#BFE6FA" stroke="${O}" stroke-width="3"/><path d="M80 82 q20 6 40 0 l8 14 l-10 4 l-2 -6 v26 h-34 v-26 l-2 6 l-10 -4 z" fill="#fff" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><path d="M52 132 V92 M148 132 V92" stroke="${O}" stroke-width="2" opacity=".5"/>`, `<pattern id="aw" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="20" height="40" fill="${C.verm}"/><rect x="20" width="20" height="40" fill="#fff"/></pattern>`); }
 
 // ---------- Level 5: harbour ----------
 export function bgHarbour() {

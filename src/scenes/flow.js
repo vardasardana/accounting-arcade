@@ -86,7 +86,7 @@ export class ShopScene extends Phaser.Scene {
       <div class="ribbon" style="position:absolute;left:50%;top:14px;transform:translateX(-50%)">Penny’s Power-up Shop</div>
       <div class="hud" style="position:absolute;right:20px;top:16px"><div class="box"><img alt="" src="${iconUri('coin', 30)}"><b class="wallet"></b></div></div>
       <img src="${pennyUri('smile')}" alt="Penny" style="position:absolute;left:30px;top:250px;width:150px">
-      <div class="bubble left" style="left:190px;top:240px;width:250px;font-size:18px">Next up: <b>Level ${next}, ${esc(lv.name)}</b>. ${esc(lv.goal)}</div>
+      <div class="bubble left" style="left:190px;top:240px;width:250px;font-size:18px">Next up: <b>Level ${next}, ${esc(lv.name)}</b> at ${esc(lv.company)}. ${esc(lv.goal)}</div>
       ${POWERUPS.map((p, i) => `<div class="shopjar" data-k="${p.key}" role="button" tabindex="0" aria-label="Buy ${p.name}" style="left:${470 + (i % 3) * 260}px;top:${i < 3 ? 110 : 390}px">
         ${RECOMMEND[next] === p.key ? '<div class="sticker">Recommended</div>' : ''}
         <div class="jarimg"><img class="j" alt="" src="${jarUri}"><img class="i" alt="" src="${iconUri(p.icon, 64)}"></div>
@@ -141,7 +141,7 @@ export class ResultsScene extends Phaser.Scene {
     const el = UI.add(`<div class="panel" style="left:40px;top:14px;width:1200px;height:692px">
       <div style="display:flex;align-items:center;gap:16px">
         <img src="${avatarUri(p.avatar || 0)}" alt="" style="width:80px">
-        <div><h1 class="h1" style="margin:0">${esc(p.role)} ${esc(p.name)}, here is your annual report!</h1>
+        <div><h1 class="h1" style="margin:0">${esc(p.role)} ${esc(p.name)}, here is your final report!</h1>
         <div class="muted">${esc(run.speed)} speed · <span class="shared-status">${run.mode === 'class' && sharedEnabled() ? 'Saving to the class leaderboard…' : 'Saved on this device'}</span></div></div>
         <div class="medal" style="margin-left:auto;background:${mcol}">🏅 ${medal}</div></div>
       <div class="tiles" style="grid-template-columns:repeat(5,1fr);margin-top:12px">

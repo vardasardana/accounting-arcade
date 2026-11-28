@@ -1,11 +1,11 @@
 // Global game state, settings, scoring helpers and local persistence.
 export const LEVELS = [
-  { n: 1, key: 'L1', name: 'Concept Catch', topic: 'Concepts, principles and conventions', goal: 'Catch each case file in the basket of the concept it shows.', place: 'The archive room' },
-  { n: 2, key: 'L2', name: 'Balance the Scale', topic: 'Accounting equation', goal: 'Put the right weights on the right jars so Assets = Liabilities + Equity.', place: 'The roastery counter' },
-  { n: 3, key: 'L3', name: 'Asset Sorter Conveyor', topic: 'Balance Sheet classification', goal: 'Push every crate into the right Balance Sheet chute.', place: 'The factory floor' },
-  { n: 4, key: 'L4', name: 'Profit Highway', topic: 'Income Statement and COGS', goal: 'Steer into the right lane and build the Income Statement.', place: 'The highway' },
-  { n: 5, key: 'L5', name: 'Cash Flow Shooting Gallery', topic: 'Statement of Cash Flows', goal: 'Shoot each cash-flow target with the right gun: Operating, Investing or Financing, then Add back or Deduct.', place: 'The fairground' },
-  { n: 6, key: 'L6', name: 'Ratio Supermarket', topic: 'Ratio analysis', goal: 'Shop for the numerator and denominator, compute the ratio, then fire news headlines at the right company.', place: 'The supermarket' },
+  { n: 1, key: 'L1', name: 'Concept Catch', topic: 'Concepts, principles and conventions', goal: 'Catch each case file in the basket of the concept it shows.', place: 'The archive room', company: 'Copperleaf Coffee Ltd' },
+  { n: 2, key: 'L2', name: 'Balance the Scale', topic: 'Accounting equation', goal: 'Put the right weights on the right jars so Assets = Liabilities + Equity.', place: 'The showroom counter', company: 'Brightwave Appliances Ltd' },
+  { n: 3, key: 'L3', name: 'Asset Sorter Conveyor', topic: 'Balance Sheet classification', goal: 'Push every crate into the right Balance Sheet chute.', place: 'The factory floor', company: 'Pedalcraft Cycles Ltd' },
+  { n: 4, key: 'L4', name: 'Profit Highway', topic: 'Income Statement and COGS', goal: 'Steer into the right lane and build the Income Statement.', place: 'The highway', company: 'Threadline Fashions Ltd' },
+  { n: 5, key: 'L5', name: 'Cash Flow Shooting Gallery', topic: 'Statement of Cash Flows', goal: 'Shoot each cash-flow target with the right gun: Operating, Investing or Financing, then Add back or Deduct.', place: 'The fairground', company: 'Skyroute Airways Ltd' },
+  { n: 6, key: 'L6', name: 'Ratio Supermarket', topic: 'Ratio analysis', goal: 'Shop for the numerator and denominator, compute the ratio, then fire news headlines at the right company.', place: 'The supermarket', company: 'Medivale Pharma Ltd' },
 ];
 
 export const POWERUPS = [

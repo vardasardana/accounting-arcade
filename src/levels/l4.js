@@ -8,7 +8,7 @@ import { confetti, puff } from './fx.js';
 
 const HZ = 318, VX = 480, ROADW = 470, CAR_Y = 612;
 const CHECKS = ['Revenue', 'COGS', 'Gross Profit', 'Operating expenses', 'EBITDA', 'D&A', 'EBIT', 'Non-operating', 'PBT', 'Tax', 'Net Profit'];
-const STAGES = { 1: 'Toll plaza', 2: 'Countryside', 3: 'Coffee-stop stretch', 4: 'City approach' };
+const STAGES = { 1: 'Toll plaza', 2: 'Countryside', 3: 'Shopping-street stretch', 4: 'City approach' };
 const LANE_COL = ['#56B4E9', '#E69F00', '#CC79A7'], LANE_PAT = ['pat-dots', 'pat-diag', 'pat-chev'];
 
 export class Level4 extends LevelBase {
@@ -31,7 +31,7 @@ export class Level4 extends LevelBase {
     this.road = this.add.graphics().setDepth(2);
     this.gantry = this.add.graphics().setDepth(8);
     this.scenery = [];
-    for (let i = 0; i < 10; i++) this.scenery.push({ d: 2 + i * 3.2, side: i % 2 ? 1 : -1, kind: i % 5 === 3 ? 'coffee' : 'tree', img: null });
+    for (let i = 0; i < 10; i++) this.scenery.push({ d: 2 + i * 3.2, side: i % 2 ? 1 : -1, kind: i % 5 === 3 ? 'boutique' : 'tree', img: null });
     this.scenery.forEach((s) => (s.img = this.add.image(0, 0, s.kind).setDepth(3)));
     this.rivals = ['truck', 'scooter', 'camper'].map((k, i) => ({ img: this.add.image(0, 0, k).setDepth(4), d: 6 + i * 7, lane: [-0.9, 0.95, -0.95][i], v: 0.6 + i * 0.25 }));
     this.car = this.add.container(VX, CAR_Y).setDepth(20);
@@ -176,8 +176,8 @@ export class Level4 extends LevelBase {
     } else {
       sfx('squeal'); puff(this, this.car.x, CAR_Y + 40, 0xDDDDDD);
       if (!S.settings.reducedMotion) this.tweens.add({ targets: this.car, x: this.car.x + 30, angle: 8, yoyo: true, duration: 240 });
-      const pit = this.add.image(this.car.x + 170 > 900 ? this.car.x - 170 : this.car.x + 170, CAR_Y + 10, 'coffee').setScale(0.8).setDepth(19);
-      this.markWrong({ item: it, given: chosen, correctText: it.options[it.correct], explanation: '☕ Pit stop: ' + it.explanation, rt, after: () => { pit.destroy(); after(); } });
+      const pit = this.add.image(this.car.x + 170 > 900 ? this.car.x - 170 : this.car.x + 170, CAR_Y + 10, 'boutique').setScale(0.8).setDepth(19);
+      this.markWrong({ item: it, given: chosen, correctText: it.options[it.correct], explanation: '🔧 Pit stop: ' + it.explanation, rt, after: () => { pit.destroy(); after(); } });
     }
   }
   printReceipt(it) {

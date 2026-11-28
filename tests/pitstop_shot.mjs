@@ -1,0 +1,16 @@
+import { chromium } from 'playwright-core';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const p = await (await b.newContext({ viewport: { width: 1280, height: 720 } })).newPage();
+const errs = []; p.on('pageerror', (e) => errs.push(e.message));
+await p.route(/script\.google\.com\/macros\/s\//, (r) => r.abort());
+await p.goto(process.env.URL || 'http://localhost:4173/');
+await p.waitForFunction(() => window.__AA && document.querySelector('#ui .play'), null, { timeout: 30000 });
+await p.evaluate(() => { const S = window.__AA.S; S.player = { name: 'TEST BOT', role: 'CFO', avatar: 3 }; S.run = { mode: 'practice', wallet: 0, total: 0, levels: {}, log: [], inventory: { peek: 1, slow: 0, shield: 0, double: 0, heart: 0 }, bestStreak: 0, speed: 'standard', start: Date.now() }; window.__AA.game.scene.getScenes(true).forEach((s) => s.scene.start('L4')); });
+await p.waitForSelector('#ui .intro .start'); await p.click('#ui .intro .start'); await p.waitForTimeout(500);
+const ban = await p.$('#ui .banner.pe'); if (ban) await ban.click();
+await p.waitForFunction(() => { const s = window.__AA.game.scene.getScene('L4'); return s && s.cur; }, null, { timeout: 20000 });
+await p.evaluate(() => { const s = window.__AA.game.scene.getScene('L4'); const wrong = [0, 1, 2].find((l) => l !== s.correctLane && l < s.cur.options.length); s.carLane = wrong; });
+await p.keyboard.press('ArrowUp'); await p.waitForTimeout(900);
+await p.screenshot({ path: 'shots/78_level4_pitstop_boutique.png' });
+console.log('errors', JSON.stringify(errs));
+await b.close();

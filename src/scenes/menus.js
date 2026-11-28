@@ -18,10 +18,10 @@ export class MenuScene extends Phaser.Scene {
     const pn = this.add.image(250, 470, 'penny_smile').setScale(1.1);
     if (!S.settings.reducedMotion) this.tweens.add({ targets: pn, y: 450, duration: 1400, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
     this.planes = [0, 1, 2].map((i) => this.add.image(-100 - i * 400, 120 + i * 70, 'plane').setScale(0.8 + i * 0.1));
-    const who = S.player ? `<div class="bubble left" style="left:390px;top:478px;width:300px">Welcome back, <b>${esc(S.player.role)} ${esc(S.player.name)}</b>! Ready for the audit?</div>` : `<div class="bubble left" style="left:390px;top:478px;width:300px">Hi, I’m <b>Penny</b>! Let’s get your company to its first annual report.</div>`;
+    const who = S.player ? `<div class="bubble left" style="left:390px;top:478px;width:300px">Welcome back, <b>${esc(S.player.role)} ${esc(S.player.name)}</b>! Ready for the audit?</div>` : `<div class="bubble left" style="left:390px;top:478px;width:300px">Hi, I’m <b>Penny</b>! Let’s visit six companies and learn to read their accounts.</div>`;
     const el = UI.add(`<div class="screen">
       <div class="ribbon title-rib">The Accounting Arcade</div>
-      <div class="title-sub">Six levels · one company · your first annual report</div>
+      <div class="title-sub">Six levels · a different company in each · your first annual report</div>
       ${who}
       <div class="menu-btns">
         <button class="btn big orange play">▶ Play</button>
@@ -58,7 +58,7 @@ export class NameScene extends Phaser.Scene {
     const roles = ['CFO', 'Founder', 'CEO'];
     const el = UI.add(`<div class="panel" style="left:150px;top:40px;width:980px;height:620px">
       <img src="${pennyUri('wink')}" alt="Penny" style="position:absolute;left:30px;bottom:18px;width:110px">
-      <h1 class="h1">Who is running the company?</h1>
+      <h1 class="h1">Who is taking charge?</h1>
       <p class="muted" style="margin:4px 0 14px">Only the name you choose is stored, with your scores. No email, no password.</p>
       <div style="display:grid;grid-template-columns:420px 1fr;gap:26px">
         <div>

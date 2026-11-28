@@ -21,14 +21,14 @@ export async function buildTextures(game) {
   const sp = A.scaleParts();
   const list = [
     ['bg_menu', A.bgMenu()], ['bg_frame', A.bgFrame()], ['plane', A.paperPlane()],
-    ['bg_archive', A.bgArchive()], ['bg_roastery', A.bgRoastery()], ['bg_factory', A.bgFactory()],
+    ['bg_archive', A.bgArchive()], ['bg_showroom', A.bgShowroom()], ['bg_factory', A.bgFactory()],
     ['bg_road', A.bgRoadSky()], ['bg_shop', A.bgShop()],
     ['case_file', card(340, 150, { tab: true, seal: true })], ['cf_card', card(300, 96)], ['cart', fileCart(760)],
     ['jar_assets', A.jar(104, 128, C.sky)], ['jar_liab', A.jar(104, 128, C.purple)], ['jar_equity', A.jar(104, 128, C.green)],
     ['w_plus', A.weight(156, 86, true)], ['w_minus', A.weight(156, 86, false)],
     ['sc_pillar', sp.pillar], ['sc_beam', sp.beam], ['sc_pan_l', sp.pan(470)], ['sc_pan_r', sp.pan(470)], ['sc_dial', sp.dial],
     ['crate', A.crate(280, 132)], ['pusher', A.pusher()],
-    ['car', A.raceCar()], ['tree', A.tree()], ['truck', A.rival('truck')], ['scooter', A.rival('scooter')], ['camper', A.rival('camper')], ['coffee', A.coffeeStop()],
+    ['car', A.raceCar()], ['tree', A.tree()], ['truck', A.rival('truck')], ['scooter', A.rival('scooter')], ['camper', A.rival('camper')], ['boutique', A.boutique()],
         ['bg_fair', A.bgFair()], ['target', A.woodTarget()], ['crosshair', A.crosshair()], ['bg_market', A.bgMarket()], ['trolley', A.trolley()], ['bg_sling', A.bgSling()], ['slingshot', A.slingshot()], ['newspaper', A.newspaper()], ['block', A.block()], ['jarglass', A.glassJar()],
     ['coin', ICON.coin(28)],
   ];

@@ -1,6 +1,6 @@
 # The Accounting Arcade (trial)
 
-A browser game (Phaser 3 + Vite) for MBA/BBA financial accounting: six levels, one company (Copperleaf Coffee Ltd).
+A browser game (Phaser 3 + Vite) for MBA/BBA financial accounting: six levels, a different company in each (Copperleaf Coffee, Brightwave Appliances, Pedalcraft Cycles, Threadline Fashions, Skyroute Airways, Medivale Pharma).
 
 - `npm install` then `npm run dev` to play locally; `npm run build` makes the static site in `dist/`.
 - Deploy: upload the **contents of `dist/`** to any static host (GitHub Pages works from a sub-path; all paths are relative).

@@ -225,7 +225,7 @@ export class LevelBase extends Phaser.Scene {
     const rule = this.introRule();
     const el = UI.add(`<div class="dim"></div><div class="panel intro" role="dialog">
       <img class="pn" alt="Penny" src="${pennyUri('wink')}">
-      <div class="num">Level ${this.n} of 6 · ${esc(this.lv.place)}</div>
+      <div class="num">Level ${this.n} of 6 · ${esc(this.lv.place)} · ${esc(this.lv.company)}</div>
       <h1 class="h1">${esc(this.lv.name)}</h1>
       <div class="muted" style="font-size:20px;margin-top:4px">${esc(this.lv.topic)}: ${esc(this.lv.goal)}</div>
       <ul>${lines}</ul>${rule ? `<div class="rule">${rule}</div>` : ''}

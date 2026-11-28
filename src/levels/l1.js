@@ -12,7 +12,7 @@ export class Level1 extends LevelBase {
   constructor() { super('L1', 1); }
   introLines() {
     return [
-      'Case files fall from the shelf. Each one shows one accounting concept.',
+      'Case files fall from the shelf of <b>Copperleaf Coffee Ltd</b>, a coffee roaster and café chain. Each one shows one accounting concept.',
       'Slide the cart with <span class="kbd">←</span> <span class="kbd">→</span>, the mouse or a finger, so the right basket is under the file.',
       'Or press <span class="kbd">1</span>–<span class="kbd">4</span> (or tap a basket label) and the cart glides there for you.',
       'Press <span class="kbd">↓</span> to drop a file faster once you are sure (speed bonus).',

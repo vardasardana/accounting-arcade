@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { S, LEVELS, POWERUPS, summarise, saveRunRecord, classCode, fmtTime, fmtMoney, newRun } from '../core/state.js';
 import { UI, esc, $ } from '../core/ui.js';
 import { sfx, playMusic } from '../core/audio.js';
-import { addLocal, submitShared, sharedEnabled } from '../core/leaderboard.js';
+import { addLocal, queueScore, buildEntry, sharedEnabled, onSubmitStatus, flushOutbox } from '../core/leaderboard.js';
 import { TOPICS } from '../core/data.js';
 import { bg, pennyUri, avatarUri, iconUri, fadeTo, fadeIn } from './common.js';
 import { glassJar } from '../art/scenes.js';
@@ -40,6 +40,8 @@ export class LevelEndScene extends Phaser.Scene {
     UI.clear(); fadeIn(this); bg(this, 'bg_frame'); playMusic('shop');
     const lv = LEVELS[res.n - 1], practice = S.run.mode === 'practice', last = res.n === 6;
     const ex = extraTile(res);
+    // Save progress to the class Sheet after every level (the last level sends the final result), so a closed tab or a full class period never loses stars.
+    if (S.run.mode === 'class' && sharedEnabled()) { if (last) S.run.end = S.run.end || Date.now(); queueScore(buildEntry(S.run, S.player, last)); }
     const nextLabel = practice ? 'Back to practice' : last ? 'Final results ▶' : 'To the shop ▶';
     const el = UI.add(`<div class="panel" style="left:120px;top:24px;width:1040px;height:668px">
       <div class="ribbon" style="position:relative;left:auto;top:auto;transform:none;display:table;margin:-6px auto 4px;font-size:30px">${res.failed ? 'Office closed' : 'Level complete'} · ${esc(lv.name)}</div>
@@ -131,18 +133,17 @@ export class ResultsScene extends Phaser.Scene {
     const topics = {}; Object.entries(sm.byTopic).forEach(([t, v]) => (topics[t] = Math.round((v.c / v.n) * 100) / 100));
     if (!run.saved) {
       run.saved = true; run.run_id = run.run_id || Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-      const entry = { run_id: run.run_id, timestamp: new Date().toISOString(), name: p.name, role: p.role, avatar: p.avatar, class_code: classCode(), total: run.total, stars: sm.stars, accuracy: Math.round(sm.acc * 1000) / 1000, best_streak: run.bestStreak, time_s: sm.time, speed: run.speed, topics };
-      if (S.config.student_id_enabled && p.studentId) entry.student_id = p.studentId;
+      const entry = buildEntry(run, p, true);
       addLocal(entry);
       saveRunRecord({ run_id: run.run_id, name: p.name, class_code: classCode(), log: run.log, total: run.total, timestamp: entry.timestamp });
-      if (run.mode === 'class' && sharedEnabled()) submitShared(entry).then((r) => { const s = document.querySelector('.shared-status'); if (s) s.textContent = r.ok ? '✅ Saved to the class leaderboard' : '⚠ Could not reach the class leaderboard (saved on this device)'; });
+      if (run.mode === 'class' && sharedEnabled()) queueScore(entry); // normally already queued when Level 6 ended; same run_id, so the Sheet keeps one row
     }
     this.sm = sm;
     const el = UI.add(`<div class="panel" style="left:40px;top:14px;width:1200px;height:692px">
       <div style="display:flex;align-items:center;gap:16px">
         <img src="${avatarUri(p.avatar || 0)}" alt="" style="width:80px">
         <div><h1 class="h1" style="margin:0">${esc(p.role)} ${esc(p.name)}, here is your final report!</h1>
-        <div class="muted">${esc(run.speed)} speed · <span class="shared-status">${run.mode === 'class' && sharedEnabled() ? 'Saving to the class leaderboard…' : 'Saved on this device'}</span></div></div>
+        <div class="muted">${esc(run.speed)} speed · <span class="shared-status">${run.mode === 'class' && sharedEnabled() ? 'Saving to the class leaderboard…' : 'Saved on this device'}</span> <button class="btn small cream retry-now" style="display:none;min-height:30px;padding:0 10px;font-size:14px">Try again now</button></div></div>
         <div class="medal" style="margin-left:auto;background:${mcol}">🏅 ${medal}</div></div>
       <div class="tiles" style="grid-template-columns:repeat(5,1fr);margin-top:12px">
         <div class="tile"><b>${run.total.toLocaleString('en-US')}</b><span>Total Earned</span></div>
@@ -160,6 +161,18 @@ export class ResultsScene extends Phaser.Scene {
         <button class="btn cream mis">Review all mistakes</button><button class="btn cream png">Download summary (PNG)</button>
         <button class="btn cream lb">Leaderboard</button><button class="btn cream prac">Practise a level</button><button class="btn orange again">Play again</button></div></div>`);
     sfx('fanfare');
+    if (run.mode === 'class' && sharedEnabled()) {
+      const st = $(el, '.shared-status'), rb = $(el, '.retry-now');
+      this.offStatus = onSubmitStatus((s) => {
+        if (!st.isConnected) return;
+        if (s.phase === 'saved') { st.textContent = '✅ Saved to the class leaderboard'; rb.style.display = 'none'; }
+        else if (s.phase === 'failed') { st.textContent = '⚠ Not saved yet. Keep this page open; we keep trying (your score is also stored on this device).'; rb.style.display = ''; }
+        else if (s.phase === 'retry') { st.textContent = 'Saving… the server is busy, trying again (attempt ' + s.attempt + ')'; rb.style.display = 'none'; }
+        else st.textContent = 'Saving to the class leaderboard…';
+      });
+      rb.addEventListener('click', () => { rb.style.display = 'none'; flushOutbox(); });
+      this.events.once('shutdown', () => this.offStatus && this.offStatus());
+    }
     $(el, '.mis').addEventListener('click', () => mistakesModal(Object.values(run.levels).flatMap((l) => l.wrongs || [])));
     $(el, '.png').addEventListener('click', () => this.downloadPng(p, sm, medal));
     $(el, '.lb').addEventListener('click', () => fadeTo(this, 'Leaderboard', { fromResults: true, runId: run.run_id }));
@@ -179,6 +192,7 @@ export class ResultsScene extends Phaser.Scene {
       g.fillStyle = '#0E1A2C'; g.fillText(t ? Math.round(pc * 100) + '%' : '–', 860, y + 20); });
     g.fillText('Revise: ' + (sm.revise.map((r) => r.sub || r.topic).join(', ') || 'nothing!'), 40, 560);
     g.font = '16px sans-serif'; g.fillText(new Date().toLocaleString('en-IN'), 40, 610);
+    g.font = '700 16px sans-serif'; g.textAlign = 'right'; g.fillText('Developed by: Dr. Varda Sardana', 960, 610); g.textAlign = 'left';
     const a = document.createElement('a'); a.download = 'accounting_arcade_summary.png'; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
   }
 }

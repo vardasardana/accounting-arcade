@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { S, LEVELS, newRun, nameProblem, unlockedLevels, classCode, allRuns, clearRuns, fmtTime } from '../core/state.js';
 import { UI, esc, $ } from '../core/ui.js';
 import { initAudio, playMusic, sfx, toggleMute } from '../core/audio.js';
-import { localBoard, clearLocalBoard, sortBoard, fetchShared, sharedEnabled } from '../core/leaderboard.js';
+import { localBoard, clearLocalBoard, sortBoard, fetchShared, sharedEnabled, bestPerName } from '../core/leaderboard.js';
 import { bg, pennyUri, avatarUri, iconUri, fadeTo, fadeIn } from './common.js';
 import { openSettings } from './settings.js';
 import { POWERUPS } from '../core/state.js';
@@ -59,11 +59,11 @@ export class NameScene extends Phaser.Scene {
     const el = UI.add(`<div class="panel" style="left:150px;top:40px;width:980px;height:620px">
       <img src="${pennyUri('wink')}" alt="Penny" style="position:absolute;left:30px;bottom:18px;width:110px">
       <h1 class="h1">Who is taking charge?</h1>
-      <p class="muted" style="margin:4px 0 14px">Only the name you choose is stored, with your scores. No email, no password.</p>
+      <p class="muted" style="margin:4px 0 14px">Only the name you choose is stored, with your scores. No email, no password. Use the same name each time you play, so your best attempt is counted.</p>
       <div style="display:grid;grid-template-columns:420px 1fr;gap:26px">
         <div>
-          <label class="h2" for="nm" style="font-size:22px">Your first name or nickname</label>
-          <input id="nm" type="text" maxlength="16" autocomplete="off" value="${esc(p.name)}" placeholder="e.g. Alex">
+          <label class="h2" for="nm" style="font-size:22px">Your first name and last initial</label>
+          <input id="nm" type="text" maxlength="16" autocomplete="off" value="${esc(p.name)}" placeholder="e.g. Riya S">
           <div class="err" id="err"></div>
           ${S.config.student_id_enabled ? `<label class="h2" for="sid" style="font-size:20px">Student ID (optional)</label><input id="sid" type="text" maxlength="20" value="${esc(p.studentId || '')}">` : ''}
           <div class="h2" style="font-size:22px;margin:12px 0 8px">Your role</div>
@@ -153,7 +153,7 @@ export class PracticeScene extends Phaser.Scene {
 // ---------------- Leaderboard ----------------
 export function boardTable(rows, meId) {
   if (!rows.length) return '<p class="muted" style="text-align:center;margin-top:40px">No scores yet. Be the first!</p>';
-  return `<table class="tbl"><tr><th>#</th><th></th><th>Name</th><th>Total Earned</th><th>Stars</th><th>Accuracy</th><th>Speed</th></tr>${rows.slice(0, 20).map((r, i) => `<tr class="${r.run_id && r.run_id === meId ? 'me' : ''}"><td>${r.run_id && r.run_id === meId ? '➤ ' : ''}${i + 1}</td><td><img src="${avatarUri(r.avatar || 0)}" width="34" alt=""></td><td><b>${esc(r.role || '')} ${esc(r.name)}</b></td><td>${Number(r.total).toLocaleString('en-US')}</td><td>${r.stars}/18</td><td>${Math.round(Number(r.accuracy) * 100)}%</td><td>${esc(r.speed || '')}</td></tr>`).join('')}</table>`;
+  return `<table class="tbl"><tr><th>#</th><th></th><th>Name</th><th>Total Earned</th><th>Stars</th><th>Accuracy</th><th>Speed</th></tr>${rows.slice(0, 20).map((r, i) => `<tr class="${(r.run_id && r.run_id === meId) || r._me ? 'me' : ''}"><td>${(r.run_id && r.run_id === meId) || r._me ? '➤ ' : ''}${i + 1}</td><td><img src="${avatarUri(r.avatar || 0)}" width="34" alt=""></td><td><b>${esc(r.role || '')} ${esc(r.name)}</b></td><td>${Number(r.total).toLocaleString('en-US')}</td><td>${r.stars}/18</td><td>${Math.round(Number(r.accuracy) * 100)}%</td><td>${esc(r.speed || '')}</td></tr>`).join('')}</table>`;
 }
 export class LeaderboardScene extends Phaser.Scene {
   constructor() { super('Leaderboard'); }
@@ -172,7 +172,10 @@ export class LeaderboardScene extends Phaser.Scene {
       if (t === 'local') { body.innerHTML = boardTable(sortBoard(localBoard()), data?.runId); return; }
       body.innerHTML = '<p class="muted" style="text-align:center;margin-top:40px">Loading the class board…</p>';
       const rows = await fetchShared();
-      body.innerHTML = rows === null ? '<p class="err" style="text-align:center">Could not reach the class leaderboard (offline?). Showing the scores saved on this device instead.</p>' + boardTable(sortBoard(localBoard()), data?.runId) : boardTable(sortBoard(rows), data?.runId);
+      if (rows === null) { body.innerHTML = '<p class="err" style="text-align:center">Could not reach the class leaderboard (offline?). Showing the scores saved on this device instead.</p>' + boardTable(sortBoard(localBoard()), data?.runId); return; }
+      // the board may be a few seconds old: make sure the student's own run is on it
+      const mine = data?.runId && !rows.some((r) => r.run_id === data.runId) ? localBoard().find((r) => r.run_id === data.runId) : null;
+      body.innerHTML = boardTable(bestPerName(mine ? rows.concat([mine]) : rows, data?.runId), data?.runId);
     };
     el.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => show(b.dataset.t)));
     show(shared ? 'class' : 'local');

@@ -7,6 +7,9 @@ A browser game (Phaser 3 + Vite) for MBA/BBA financial accounting: six levels, a
 - Questions: edit the CSV/JSON files in `public/data/` (or `dist/data/` after building). Bad rows are skipped and listed on a "Question file check" screen. The instructor console (lock icon, PIN in `config.json`) can also load a file on one device for testing.
 - Class leaderboard on a Google Sheet: see `apps_script/SETUP.md`.
 - Tests (need `npm run preview` running on port 4173): `node tests/play.mjs` (full play-through and screenshots), `node tests/broken_csv.mjs`, `node tests/phone.mjs`.
+- Credit label: a fixed strip "Developed by: Dr. Varda Sardana" (`#credit` in `index.html`, styled in `src/style.css`) sits under the game on every screen; the game area is the window minus that strip. `node tests/credit_label.mjs` checks every scene at five screen sizes for overlap.
+- Scores and stars: 3 stars per level, 18 in total. The game sends the run to the Sheet after each level and at the end (`src/core/leaderboard.js`: saved on the device first, retried with growing waits, one row per `run_id`). Load tests that use the game's real sending code: `node tests/mock_backend.mjs` (runs `apps_script/Code.gs` locally with faults), then `URL=http://127.0.0.1:4295/exec N=65 node tests/sim_clients.mjs` and `node tests/verify_rows.mjs /tmp/sim_expected.json 4295`; `node tests/appsscript_logic.mjs` checks the script's own logic.
+- Never point tests at the real Sheet unless you mean to: the real URL is in `public/data/config.json`; use `MOCK=1` or block `script.google.com` in the browser.
 
 ## Question files (`public/data/`)
 - Level 1 Concept Catch: `level1_concepts.csv` (each case file, its one correct concept, and `conflicts_with` concepts that must never share the cart with it), `level1_baskets.csv`, `level1_waves.csv` (`RANDOM` = the basket set changes every two files).

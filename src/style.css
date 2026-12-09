@@ -12,7 +12,12 @@
 body.large-text { --fs: 1.2; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: #0E1A2C; overflow: hidden; font-family: var(--bd); color: var(--char); -webkit-tap-highlight-color: transparent; }
-#game { position: fixed; inset: 0; }
+/* Credit strip: the game sits above it, so the label never covers a button, question or gameplay. */
+:root { --credit-h: 26px; }
+#game { position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--credit-h) + env(safe-area-inset-bottom, 0px)); }
+#credit { position: fixed; left: 0; right: 0; bottom: 0; height: calc(var(--credit-h) + env(safe-area-inset-bottom, 0px)); padding-bottom: env(safe-area-inset-bottom, 0px); display: flex; align-items: center; justify-content: center; background: #0E1A2C; color: #D6E4F5; font-family: var(--bd); font-weight: 700; font-size: 13px; letter-spacing: .02em; z-index: 300; pointer-events: none; user-select: none; white-space: nowrap; }
+@media (min-width: 1600px) and (min-height: 900px) { :root { --credit-h: 30px; } #credit { font-size: 15px; } }
+@media (max-height: 450px) { :root { --credit-h: 20px; } #credit { font-size: 12px; } }
 #game canvas { display: block; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
@@ -26,7 +31,7 @@ html, body { margin: 0; height: 100%; background: #0E1A2C; overflow: hidden; fon
 #rotate { display: none; position: fixed; inset: 0; z-index: 100; background: var(--navy); color: #fff; place-content: center; text-align: center; font-family: var(--hd); font-size: 24px; padding: 30px; }
 .rot-phone { width: 60px; height: 100px; border: 6px solid #fff; border-radius: 12px; margin: 0 auto 20px; animation: rot 2s ease-in-out infinite; }
 @keyframes rot { 0%, 30% { transform: rotate(0) } 60%, 100% { transform: rotate(-90deg) } }
-@media (orientation: portrait) and (max-width: 900px) { #rotate { display: grid; } }
+@media (orientation: portrait) and (max-width: 900px) { #rotate { display: grid; } #ui { display: none; } #game { visibility: hidden; overflow: hidden; } /* the 1280-wide game would otherwise stretch the page and push the prompt and the credit off the phone screen */ }
 
 /* ---------- generic pieces ---------- */
 .h1 { font-family: var(--hd); font-weight: 700; color: var(--navy); font-size: calc(40px * var(--fs)); margin: 0; line-height: 1.1; }

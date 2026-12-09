@@ -49,7 +49,7 @@ export const fs = (px) => Math.round(px * (S.settings.largeText ? 1.2 : 1));
 export function newRun(mode = 'class') {
   const inv = { peek: 0, slow: 0, shield: 0, double: 0, heart: 0 };
   const free = S.config?.free_starting_power_up; if (free && inv[free] !== undefined) inv[free] = 1;
-  S.run = { mode, wallet: 0, total: 0, levels: {}, log: [], inventory: inv, bestStreak: 0, start: Date.now(), end: null, speed: effectiveSpeed(), practiceLevel: null };
+  S.run = { mode, wallet: 0, total: 0, levels: {}, log: [], inventory: inv, bestStreak: 0, start: Date.now(), end: null, speed: effectiveSpeed(), practiceLevel: null, run_id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) };
   return S.run;
 }
 

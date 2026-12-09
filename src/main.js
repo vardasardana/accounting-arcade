@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { S, loadSettings, applyBodyClasses } from './core/state.js';
+import { resumeOutbox } from './core/leaderboard.js';
 import { loadAll } from './core/data.js';
 import { buildTextures } from './art/textures.js';
 import { UI } from './core/ui.js';
@@ -23,6 +24,7 @@ class BootScene extends Phaser.Scene {
       S.config = res.config; S.data = res.data; S.report = res.report; S.overrides = res.overrides || []; S.qsource = res.source;
       loadSettings(); applyBodyClasses();
       try { S.player = JSON.parse(localStorage.getItem('aa_player') || 'null'); } catch { S.player = null; }
+      resumeOutbox(); // sends any score left unsent from an earlier session on this device
       await buildTextures(this.game);
       window.__AA = { S, game: this.game };
       if (loading) loading.remove();

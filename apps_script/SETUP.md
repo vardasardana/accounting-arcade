@@ -30,10 +30,13 @@ Do these steps once, and every student's finished run also appears on one shared
 2. A new row appears in the **Scores** tab of your sheet. The game's Leaderboard → Class tab shows the top 20.
 
 ## Good to know
-- Stored per run: time, class code, first name/nickname, role, avatar number, total coins, stars, accuracy, best streak, time taken, speed and accuracy per topic. No email, no student ID (student ID is off by default in `config.json`).
+- Stored per run (one row per run, kept up to date after every level and finished at the end): time, class code, first name and last initial, role, avatar number, total coins, stars (0 to 18), accuracy, best streak, time taken, speed, accuracy per topic, run id, levels done, status (partial or final), stars for each of the six levels, student id (only if switched on in config.json), last update. No email.
 - To reset a class board, delete the rows in the sheet (keep the header row).
 - If you change the script later, use **Deploy → Manage deployments → Edit → Version: New version** so the URL stays the same.
-- Practice runs are never sent to the sheet; only full class runs are.
+- Practice runs are never sent to the sheet; only class runs are.
+- The game sends the run after every level, so a student who runs out of time still has the stars earned so far. A failed send is kept on the device and retried automatically (with growing waits), also after a reload.
+- The Marks tab (formulas only) lists each name once with the best attempt's stars, marks out of 2 from the yellow rubric table, attempts and last played. Change the class code in cell B2 if you change it in the game. Nothing writes to this tab, so it cannot interfere with saving.
+- After updating Code.gs: Deploy > Manage deployments > pencil > Version: New version > Deploy. The first-version script still works with this game (it stores one row per message); the new one keeps one row per run and copes better with a whole class at once.
 
 ## 6. Questions in the same Sheet (optional)
 1. After pasting the latest `Code.gs`, choose **setupQuestionTabs** in the function list at the top of the editor and click **Run**. Allow the new permission ("Connect to an external service": it reads the game's current questions from the game website once).

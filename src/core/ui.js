@@ -9,7 +9,8 @@ export const UI = {
     const fit = () => {
       const c = game.canvas; if (!c) return;
       let r = c.getBoundingClientRect();
-      if (r.right > window.innerWidth + 2 || r.bottom > window.innerHeight + 2 || (Math.abs(r.width - window.innerWidth) > 2 && Math.abs(r.height - window.innerHeight) > 2)) { game.scale.refresh(); r = c.getBoundingClientRect(); }
+      const host = (c.parentElement || document.body).getBoundingClientRect(); // the game area (the window minus the credit strip)
+      if (r.right > host.right + 2 || r.bottom > host.bottom + 2 || (Math.abs(r.width - host.width) > 2 && Math.abs(r.height - host.height) > 2)) { game.scale.refresh(); r = c.getBoundingClientRect(); }
       const s = r.width / 1280;
       root.style.left = r.left + window.scrollX + 'px';
       root.style.top = r.top + window.scrollY + 'px';

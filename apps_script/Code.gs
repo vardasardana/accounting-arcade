@@ -2,10 +2,13 @@
  * The Accounting Arcade: class leaderboard on a free Google Sheet.
  * Paste this whole file into Extensions > Apps Script of your Google Sheet,
  * then Deploy > New deployment > Web app (Execute as: Me; Who has access: Anyone).
+ * (Already deployed? Deploy > Manage deployments > pencil (Edit) > Version: New version > Deploy. The /exec link stays the same.)
  *
- * doPost: the game sends one finished run (as text/plain JSON, which avoids a CORS pre-flight).
- * doGet : the game asks for the top scores of one class code (?class=ACCT-TRIAL&limit=20),
- *         or for all question tabs (?action=questions).
+ * doPost: the game sends the state of one run (as text/plain JSON, which avoids a CORS pre-flight). It sends after every level
+ *         (status "partial") and again at the end (status "final"). The row for that run_id is created once and then updated,
+ *         so a retry or a later level never makes a second row. Older/stale messages never overwrite newer ones.
+ * doGet : the game asks for the top scores of one class code (?class=ACCT-TRIAL&limit=50),
+ *         or for all question tabs (?action=questions). Both answers are cached for a few seconds so a whole class can read them at once.
  * Only a first name/nickname, scores, stars and accuracy are stored.
  *
  * QUESTIONS: run setupQuestionTabs() once from the Apps Script editor. It copies the game's current
@@ -13,13 +16,22 @@
  * After that, edit the rows in the Sheet; the game reads them every time it starts.
  */
 var SHEET_NAME = 'Scores';
-var HEADERS = ['timestamp', 'class_code', 'name', 'role', 'avatar', 'total', 'stars', 'accuracy', 'best_streak', 'time_s', 'speed', 'topic_accuracy', 'run_id'];
+// Columns 1-13 are unchanged from the first version; 14-23 were added for progress, per-level stars and the student id.
+var HEADERS = ['timestamp', 'class_code', 'name', 'role', 'avatar', 'total', 'stars', 'accuracy', 'best_streak', 'time_s', 'speed', 'topic_accuracy', 'run_id',
+  'levels_done', 'status', 'l1_stars', 'l2_stars', 'l3_stars', 'l4_stars', 'l5_stars', 'l6_stars', 'student_id', 'updated_at'];
 var MAX_ROWS_RETURNED = 50;
+var LOCK_WAIT_MS = 30000;
+var BOARD_CACHE_S = 8;
+var QUESTIONS_CACHE_S = 120;
 
 function sheet_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var sh = ss.getSheetByName(SHEET_NAME) || ss.insertSheet(SHEET_NAME);
   if (sh.getLastRow() === 0) { sh.appendRow(HEADERS); sh.setFrozenRows(1); }
+  else if (sh.getRange(1, 1, 1, HEADERS.length).getValues()[0].join('|') !== HEADERS.join('|')) {
+    // an older sheet: add the newer column titles without touching existing rows
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  }
   return sh;
 }
 function json_(obj) {
@@ -27,25 +39,51 @@ function json_(obj) {
 }
 function clean_(s, max) { return String(s == null ? '' : s).replace(/[^\w\s\-]/g, '').trim().slice(0, max); }
 function num_(n, lo, hi) { n = Number(n); if (!isFinite(n)) return 0; return Math.max(lo, Math.min(hi, n)); }
+function starsOrBlank_(v) { return (v === '' || v == null) ? '' : num_(v, 0, 3); }
 
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(10000);
-    var d = JSON.parse(e.postData.contents || '{}');
+  var row, runId, done, total, isFinal;
+  try { // check and tidy the message BEFORE taking the lock, so the lock is held for as short a time as possible
+    var d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     var name = clean_(d.name, 16), code = clean_(d.class_code, 30);
     if (name.length < 2 || !code) return json_({ ok: false, error: 'name and class_code are required' });
     var topics = {};
     Object.keys(d.topics || {}).slice(0, 10).forEach(function (k) { topics[clean_(k, 60)] = num_(d.topics[k], 0, 1); });
-    sheet_().appendRow([
-      new Date(), code, name, clean_(d.role, 12), num_(d.avatar, 0, 7),
-      num_(d.total, 0, 100000), num_(d.stars, 0, 18), num_(d.accuracy, 0, 1),
+    runId = clean_(d.run_id, 20); total = num_(d.total, 0, 100000);
+    isFinal = d.final === true || d.final === 'true' || d.status === 'final';
+    done = d.levels_done == null ? (isFinal ? 6 : 0) : num_(d.levels_done, 0, 6);
+    var now = new Date();
+    row = [now, code, name, clean_(d.role, 12), num_(d.avatar, 0, 7),
+      total, num_(d.stars, 0, 18), num_(d.accuracy, 0, 1),
       num_(d.best_streak, 0, 500), num_(d.time_s, 0, 36000), clean_(d.speed, 10),
-      JSON.stringify(topics), clean_(d.run_id, 20)
-    ]);
-    return json_({ ok: true });
+      JSON.stringify(topics), runId,
+      done, isFinal ? 'final' : 'partial',
+      starsOrBlank_(d.l1_stars), starsOrBlank_(d.l2_stars), starsOrBlank_(d.l3_stars), starsOrBlank_(d.l4_stars), starsOrBlank_(d.l5_stars), starsOrBlank_(d.l6_stars),
+      clean_(d.student_id, 20), now];
   } catch (err) {
-    return json_({ ok: false, error: String(err) });
+    return json_({ ok: false, error: 'bad request: ' + String(err) });
+  }
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(LOCK_WAIT_MS);
+    var sh = sheet_(), result = 'added', found = 0, last = sh.getLastRow();
+    if (runId && last > 1) {
+      var ids = sh.getRange(2, 13, last - 1, 1).getValues();
+      for (var i = ids.length - 1; i >= 0; i--) if (String(ids[i][0]) === runId) { found = i + 2; break; }
+    }
+    if (found) {
+      var old = sh.getRange(found, 1, 1, HEADERS.length).getValues()[0];
+      var oldDone = Number(old[13]) || 0, oldTotal = Number(old[5]) || 0, oldFinal = old[14] === 'final';
+      var newer = (isFinal && !oldFinal) || done > oldDone || (done === oldDone && total >= oldTotal && (isFinal || !oldFinal));
+      if (!newer) result = 'ignored-older';
+      else { row[0] = old[0] instanceof Date ? old[0] : row[0]; sh.getRange(found, 1, 1, HEADERS.length).setValues([row]); result = 'updated'; }
+    } else {
+      sh.appendRow(row);
+    }
+    try { CacheService.getScriptCache().remove('lb_' + row[1]); } catch (x) {}
+    return json_({ ok: true, result: result });
+  } catch (err) {
+    return json_({ ok: false, error: String(err) }); // the game keeps the score and retries
   } finally {
     try { lock.releaseLock(); } catch (x) {}
   }
@@ -55,17 +93,22 @@ function doGet(e) {
   if ((e.parameter || {}).action === 'questions') return questions_();
   var code = clean_((e.parameter || {}).class, 30);
   var limit = num_((e.parameter || {}).limit || 20, 1, MAX_ROWS_RETURNED);
+  var cache = null, key = 'lb_' + code;
+  try { cache = CacheService.getScriptCache(); var hit = cache.get(key); if (hit) return json_(JSON.parse(hit)); } catch (x) {}
   var values = sheet_().getDataRange().getValues();
   var head = values.shift() || HEADERS;
   var rows = values.map(function (r) {
     var o = {}; head.forEach(function (h, i) { o[h] = r[i]; });
     o.timestamp = o.timestamp instanceof Date ? o.timestamp.toISOString() : String(o.timestamp);
+    o.updated_at = o.updated_at instanceof Date ? o.updated_at.toISOString() : String(o.updated_at || '');
     try { o.topics = JSON.parse(o.topic_accuracy || '{}'); } catch (x) { o.topics = {}; }
     delete o.topic_accuracy;
     return o;
   }).filter(function (o) { return !code || String(o.class_code) === code; });
   rows.sort(function (a, b) { return b.total - a.total || b.accuracy - a.accuracy || a.time_s - b.time_s; });
-  return json_({ ok: true, class_code: code, rows: rows.slice(0, limit) });
+  var out = { ok: true, class_code: code, rows: rows.slice(0, limit) };
+  try { if (cache) cache.put(key, JSON.stringify(out), BOARD_CACHE_S); } catch (x) {}
+  return json_(out);
 }
 
 // ======================= Questions (editable in this Sheet) =======================
@@ -79,6 +122,8 @@ var QUESTION_TABS = [
 // The game calls ?action=questions. Every tab whose name starts with Q_ is returned as
 // { headers: [...], rows: [[sheetRowNumber, cell1, cell2, ...], ...] } using the text shown in each cell.
 function questions_() {
+  var cache = null;
+  try { cache = CacheService.getScriptCache(); var hit = cache.get('questions_v1'); if (hit) return ContentService.createTextOutput(hit).setMimeType(ContentService.MimeType.JSON); } catch (x) {}
   var ss = SpreadsheetApp.getActiveSpreadsheet(), tabs = {};
   ss.getSheets().forEach(function (sh) {
     var name = sh.getName();
@@ -91,7 +136,9 @@ function questions_() {
     }
     tabs[name] = { headers: headers, rows: rows };
   });
-  return json_({ ok: true, tabs: tabs });
+  var text = JSON.stringify({ ok: true, tabs: tabs });
+  try { if (cache && text.length < 95000) cache.put('questions_v1', text, QUESTIONS_CACHE_S); } catch (x) {}
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
 }
 
 // Run ONCE from the editor (choose setupQuestionTabs in the toolbar, then Run).

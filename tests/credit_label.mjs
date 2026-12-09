@@ -8,12 +8,12 @@ for (const [nm,w,h,mobile] of VPS) {
   const ctx = await b.newContext({ viewport:{width:w,height:h}, deviceScaleFactor: 1, isMobile: mobile, hasTouch: mobile });
   const p = await ctx.newPage(); p.on('pageerror', e=>errs.push(nm+': '+e.message)); p.on('console', m=>{ if(m.type()==='error') errs.push(nm+' console: '+m.text()); });
   await p.route(/script.google.com/, (r) => r.abort()); // never talk to the real Sheet from a layout test
-  await p.goto('http://localhost:4173/');
+  await p.goto((process.env.BASE || 'http://localhost:4173/'));
   await p.waitForSelector('#credit');
   const portrait = mobile && h > w;
   if (portrait) { // rotate prompt covers the game
     await p.waitForTimeout(2500);
-    await p.screenshot({ path: 'shots/credit_'+nm+'_rotate_prompt.png' });
+    await p.screenshot({ path: (process.env.SHOTDIR || 'shots') + '/credit_'+nm+'_rotate_prompt.png' });
     const r = await p.evaluate(()=>{ const c=document.querySelector('#credit').getBoundingClientRect(); return {text:document.querySelector('#credit').textContent, top:c.top, bottom:c.bottom, h:innerHeight, vis:getComputedStyle(document.querySelector('#credit')).display}; });
     out.push([nm,'rotate prompt',JSON.stringify(r)]);
     await p.setViewportSize({width:h,height:w}); // also check the game itself after turning the phone
@@ -34,7 +34,7 @@ for (const [nm,w,h,mobile] of VPS) {
       return { canvasBottom:Math.round(cv.bottom), creditTop:Math.round(c.top), creditBottom:Math.round(c.bottom), vh:innerHeight, lowestUi:Math.round(lowest), font:f.fontSize, text:document.querySelector('#credit').textContent, centered: Math.abs((c.left+c.right)/2 - innerWidth/2) < 2 };});
     const ok = m.canvasBottom <= m.creditTop+1 && m.lowestUi <= m.creditTop+1 && m.text==='Developed by: Dr. Varda Sardana' && m.centered && m.creditBottom<=m.vh+1;
     out.push([nm,key, ok?'OK':'PROBLEM', JSON.stringify(m)]);
-    if (['Menu','Name','L1','L3','Shop','Results','Leaderboard'].includes(key)) await p.screenshot({ path: 'shots/credit_'+nm+'_'+key+'.png' });
+    if (['Menu','Name','L1','L3','Shop','Results','Leaderboard'].includes(key)) await p.screenshot({ path: (process.env.SHOTDIR || 'shots') + '/credit_'+nm+'_'+key+'.png' });
   }
   await ctx.close();
 }

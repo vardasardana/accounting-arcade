@@ -41,7 +41,7 @@ export class LevelEndScene extends Phaser.Scene {
     const lv = LEVELS[res.n - 1], practice = S.run.mode === 'practice', last = res.n === 6;
     const ex = extraTile(res);
     // Save progress to the class Sheet after every level (the last level sends the final result), so a closed tab or a full class period never loses stars.
-    if (S.run.mode === 'class' && sharedEnabled()) { if (last) S.run.end = S.run.end || Date.now(); queueScore(buildEntry(S.run, S.player, last)); }
+    if (S.run.mode === 'class' && sharedEnabled()) { if (last) { S.run.end = S.run.end || Date.now(); S.run.finalQueued = true; } queueScore(buildEntry(S.run, S.player, last)); }
     const nextLabel = practice ? 'Back to practice' : last ? 'Final results ▶' : 'To the shop ▶';
     const el = UI.add(`<div class="panel" style="left:120px;top:24px;width:1040px;height:668px">
       <div class="ribbon" style="position:relative;left:auto;top:auto;transform:none;display:table;margin:-6px auto 4px;font-size:30px">${res.failed ? 'Office closed' : 'Level complete'} · ${esc(lv.name)}</div>
@@ -136,7 +136,7 @@ export class ResultsScene extends Phaser.Scene {
       const entry = buildEntry(run, p, true);
       addLocal(entry);
       saveRunRecord({ run_id: run.run_id, name: p.name, class_code: classCode(), log: run.log, total: run.total, timestamp: entry.timestamp });
-      if (run.mode === 'class' && sharedEnabled()) queueScore(entry); // normally already queued when Level 6 ended; same run_id, so the Sheet keeps one row
+      if (run.mode === 'class' && sharedEnabled() && !run.finalQueued) queueScore(entry); // normally already queued when Level 6 ended (finalQueued), so it is not sent twice
     }
     this.sm = sm;
     const el = UI.add(`<div class="panel" style="left:40px;top:14px;width:1200px;height:692px">
